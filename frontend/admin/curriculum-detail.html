@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syllabus — Favor's Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+  <link rel="stylesheet" href="../css/curriculum.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="admin-sidebar" aria-label="Admin sidebar"></aside>
+
+    <main class="main-content">
+      <header class="admin-toolbar">
+        <div class="admin-toolbar-title">
+          <a class="text-link" href="curriculum.html">&larr; Back to curriculum</a>
+          <h1 id="curriculum-title">Syllabus</h1>
+          <p id="curriculum-subtitle"></p>
+        </div>
+        <button class="btn btn-primary" type="button" id="add-section-btn">
+          + ADD SECTION
+        </button>
+      </header>
+
+      <div class="page-body">
+        <div id="page-alert" class="alert alert-error hidden" role="alert"></div>
+        <div id="sections-list">
+          <div class="data-table-loading">Loading syllabus...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay hidden" id="section-modal" role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+    <div class="modal-card">
+      <h2 id="section-modal-title">Create section</h2>
+      <div id="section-alert" class="alert alert-error hidden" role="alert"></div>
+      <form id="section-form">
+        <input type="hidden" id="edit-section-id" value="" />
+        <div class="form-field">
+          <label class="form-label" for="section-title">Title</label>
+          <input class="form-input" type="text" id="section-title" name="title" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="section-description">Description</label>
+          <textarea class="form-input" id="section-description" name="description" rows="3"></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="section-status">Status</label>
+          <select class="form-input" id="section-status" name="status">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+        <div class="modal-actions modal-actions-split">
+          <button class="btn btn-danger hidden" type="button" id="delete-section-btn">Delete</button>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" type="button" id="section-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="section-submit-btn">Create</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="topic-modal" role="dialog" aria-modal="true" aria-labelledby="topic-modal-title">
+    <div class="modal-card">
+      <h2 id="topic-modal-title">Create topic</h2>
+      <div id="topic-alert" class="alert alert-error hidden" role="alert"></div>
+      <form id="topic-form">
+        <input type="hidden" id="edit-topic-id" value="" />
+        <input type="hidden" id="edit-topic-section-id" value="" />
+        <div class="form-field">
+          <label class="form-label" for="topic-title">Title</label>
+          <input class="form-input" type="text" id="topic-title" name="title" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="topic-info">Info</label>
+          <textarea class="form-input" id="topic-info" name="info" rows="3"></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Linked recipe</label>
+          <div class="combobox" data-recipe-combobox>
+            <input type="hidden" class="combobox-id" value="" />
+            <input
+              type="text"
+              class="combobox-input form-input"
+              placeholder="Search recipes..."
+              autocomplete="off"
+              aria-label="Recipe"
+            />
+            <div class="combobox-menu hidden" role="listbox"></div>
+          </div>
+          <button class="text-link syllabus-clear-recipe" type="button" id="topic-recipe-clear">Clear linked recipe</button>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="topic-status">Status</label>
+          <select class="form-input" id="topic-status" name="status">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+        <div class="modal-actions modal-actions-split">
+          <button class="btn btn-danger hidden" type="button" id="delete-topic-btn">Delete</button>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" type="button" id="topic-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" type="submit" id="topic-submit-btn">Create</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/admin/curriculum-detail.js"></script>
+</body>
+</html>

@@ -442,4 +442,9 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   await loadRecipes();
+
+  const requestedRecipeId = new URLSearchParams(window.location.search).get("recipe_id");
+  if (requestedRecipeId) {
+    await openEditModal({ recipe_id: requestedRecipeId });
+  }
 });

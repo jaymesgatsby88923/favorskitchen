@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routes.auth import router as auth_router
 from routes.curriculum import router as curriculum_router
+from routes.curriculum_content import router as curriculum_content_router
 from routes.ingredients import router as ingredients_router
 from routes.recipes import router as recipes_router
 from dotenv import load_dotenv
@@ -33,6 +34,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(curriculum_router)
+app.include_router(curriculum_content_router)
 app.include_router(recipes_router)
 app.include_router(ingredients_router)
 

@@ -110,10 +110,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             </span>
             <span data-label="Students">${formatStudents(item.student_count)}</span>
             <span data-label="Updated">${formatDate(item.updated_at)}</span>
+            <span data-label="Syllabus">
+              <a class="text-link syllabus-link" href="curriculum-detail.html?curriculum_id=${item.curriculum_id}">Manage</a>
+            </span>
           </div>
         `;
       })
       .join("");
+
+    tableBody.querySelectorAll(".syllabus-link").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.stopPropagation();
+      });
+    });
 
     tableBody.querySelectorAll(".data-table-row").forEach(function (row) {
       const id = row.dataset.id;

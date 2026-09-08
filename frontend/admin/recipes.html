@@ -162,16 +162,16 @@
 
   <template id="ingredient-row-template">
     <div class="ingredient-row">
-      <div class="ingredient-combobox" data-ingredient-combobox>
-        <input type="hidden" class="ingredient-combobox-id" value="" />
+      <div class="combobox" data-ingredient-combobox>
+        <input type="hidden" class="combobox-id" value="" />
         <input
           type="text"
-          class="ingredient-combobox-input form-input"
+          class="combobox-input form-input"
           placeholder="Search ingredients..."
           autocomplete="off"
           aria-label="Ingredient"
         />
-        <div class="ingredient-combobox-menu hidden" role="listbox"></div>
+        <div class="combobox-menu hidden" role="listbox"></div>
       </div>
       <input class="form-input ingredient-qty" type="number" step="any" min="0" placeholder="Qty" aria-label="Quantity" />
       <input class="form-input ingredient-unit" type="text" placeholder="Unit" aria-label="Unit" />

@@ -378,16 +378,18 @@
   letter-spacing: 0.04em;
 }
 
-.ingredient-combobox {
+/* Generic type-ahead combobox (backs both the recipe ingredient picker and,
+   later, any other search-and-pick/create field e.g. a recipe picker). */
+.combobox {
   position: relative;
 }
 
-.ingredient-combobox-input {
+.combobox-input {
   padding: 0.55rem 0.75rem;
   font-size: 0.8125rem;
 }
 
-.ingredient-combobox-menu {
+.combobox-menu {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -401,8 +403,8 @@
   z-index: 20;
 }
 
-.ingredient-combobox-option,
-.ingredient-combobox-create {
+.combobox-option,
+.combobox-create {
   display: block;
   width: 100%;
   text-align: left;
@@ -415,31 +417,31 @@
   cursor: pointer;
 }
 
-.ingredient-combobox-option:hover,
-.ingredient-combobox-create:hover {
+.combobox-option:hover,
+.combobox-create:hover {
   background: var(--cream);
 }
 
-.ingredient-combobox-option-name {
+.combobox-option-name {
   display: block;
   font-weight: 600;
 }
 
-.ingredient-combobox-option-meta {
+.combobox-option-meta {
   display: block;
   font-size: 0.72rem;
   color: var(--olive);
   margin-top: 0.15rem;
 }
 
-.ingredient-combobox-create {
+.combobox-create {
   border-top: 1px solid var(--border);
   color: var(--burgundy);
   font-weight: 600;
 }
 
-.ingredient-combobox-empty,
-.ingredient-combobox-loading {
+.combobox-empty,
+.combobox-loading {
   padding: 0.75rem;
   font-size: 0.8125rem;
   color: var(--olive);
@@ -500,20 +502,95 @@
   resize: vertical;
 }
 
-.step-row-actions {
+/* Generic reorder/edit button cluster, shared by recipe step rows and the
+   syllabus section/topic rows below. */
+.step-row-actions,
+.row-actions {
   display: flex;
   gap: 0.35rem;
   margin-top: 0.15rem;
+  flex-shrink: 0;
 }
 
-.step-row-actions .btn {
+.step-row-actions .btn,
+.row-actions .btn {
   padding: 0.55rem 0.65rem;
   min-width: 2.25rem;
 }
 
-.step-row-actions .btn:disabled {
+.step-row-actions .btn:disabled,
+.row-actions .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.syllabus-section {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.syllabus-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.syllabus-section-heading-text {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.syllabus-section-heading-text h3 {
+  font-size: 1rem;
+  color: var(--charcoal);
+}
+
+.syllabus-section-description {
+  color: var(--olive);
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+  line-height: 1.5;
+}
+
+.syllabus-topics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.syllabus-topic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--cream);
+  border-radius: 6px;
+  padding: 0.65rem 1rem;
+}
+
+.syllabus-topic-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.syllabus-topic-title {
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
+.syllabus-clear-recipe {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 900px) {
@@ -551,6 +628,16 @@
 
   .step-row-actions {
     justify-content: flex-end;
+  }
+
+  .syllabus-section-header,
+  .syllabus-topic-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .row-actions {
+    align-self: flex-end;
   }
 }
 

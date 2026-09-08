@@ -268,6 +268,23 @@ def delete_recipe(recipe_id: UUID) -> None:
             ),
         )
 
+    topic_usage = (
+        admin_supabase
+        .table("curriculum_topics")
+        .select("topic_id")
+        .eq("recipe_id", str(recipe_id))
+        .limit(1)
+        .execute()
+    )
+    if topic_usage.data:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Recipe is attached to one or more curriculum topics. "
+                "Unlink it from those topics or set active to false instead."
+            ),
+        )
+
     admin_supabase.table("recipe_ingredients").delete().eq(
         "recipe_id",
         str(recipe_id),

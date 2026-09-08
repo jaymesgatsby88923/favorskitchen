@@ -220,11 +220,28 @@ function bindFilterChips(chips, onChange) {
   });
 }
 
-function initIngredientCombobox(root) {
-  const input = root.querySelector(".ingredient-combobox-input");
-  const menu = root.querySelector(".ingredient-combobox-menu");
-  const idInput = root.querySelector(".ingredient-combobox-id");
-  let selected = { ingredient_id: "", name: "" };
+// Generic type-ahead combobox engine backing any "search an API, pick or create
+// one result" field. `options`:
+//   idKey, labelKey       - fields on each result item holding id/display text
+//   fetchResults(query)   -> Promise<item[]>
+//   metaText(item)        -> optional secondary text shown next to the label
+//   createResult(query)   -> optional Promise<item>; omit to disable "+ Create"
+//   emptyHint             -> placeholder text shown before typing
+// Root element must contain: input.combobox-input, .combobox-menu, input.combobox-id
+function initSearchCombobox(root, options) {
+  const {
+    idKey,
+    labelKey,
+    fetchResults,
+    metaText = () => null,
+    createResult = null,
+    emptyHint = "Type to search",
+  } = options;
+
+  const input = root.querySelector(".combobox-input");
+  const menu = root.querySelector(".combobox-menu");
+  const idInput = root.querySelector(".combobox-id");
+  let selected = { id: "", label: "" };
 
   function closeMenu() {
     menu.classList.add("hidden");
@@ -236,16 +253,16 @@ function initIngredientCombobox(root) {
 
   function setSelection(nextSelection) {
     selected = {
-      ingredient_id: nextSelection.ingredient_id || "",
-      name: nextSelection.name || "",
+      id: nextSelection.id || "",
+      label: nextSelection.label || "",
     };
-    idInput.value = selected.ingredient_id;
-    input.value = selected.name;
+    idInput.value = selected.id;
+    input.value = selected.label;
     closeMenu();
   }
 
   function clearSelection() {
-    selected = { ingredient_id: "", name: "" };
+    selected = { id: "", label: "" };
     idInput.value = "";
     input.value = "";
     menu.innerHTML = "";
@@ -254,74 +271,70 @@ function initIngredientCombobox(root) {
 
   function renderMenu(items, query) {
     const trimmedQuery = query.trim();
-    let html = "";
 
     if (!trimmedQuery) {
-      menu.innerHTML = '<div class="ingredient-combobox-empty">Type to search ingredients</div>';
+      menu.innerHTML = `<div class="combobox-empty">${escapeHtml(emptyHint)}</div>`;
       openMenu();
       return;
     }
 
+    let html = "";
     if (items.length) {
       html += items
         .map(function (item) {
-          const category = item.category
-            ? `<span class="ingredient-combobox-option-meta">${escapeHtml(item.category)}</span>`
+          const meta = metaText(item)
+            ? `<span class="combobox-option-meta">${escapeHtml(metaText(item))}</span>`
             : "";
           return `
-            <button type="button" class="ingredient-combobox-option" data-id="${item.ingredient_id}">
-              <span class="ingredient-combobox-option-name">${escapeHtml(item.name)}</span>
-              ${category}
+            <button type="button" class="combobox-option" data-id="${item[idKey]}">
+              <span class="combobox-option-name">${escapeHtml(item[labelKey])}</span>
+              ${meta}
             </button>
           `;
         })
         .join("");
     } else {
-      html += '<div class="ingredient-combobox-empty">No matches found</div>';
+      html += '<div class="combobox-empty">No matches found</div>';
     }
 
-    html += `
-      <button type="button" class="ingredient-combobox-create" data-create="true">
-        + Create "${escapeHtml(trimmedQuery)}"
-      </button>
-    `;
+    if (createResult) {
+      html += `
+        <button type="button" class="combobox-create" data-create="true">
+          + Create "${escapeHtml(trimmedQuery)}"
+        </button>
+      `;
+    }
 
     menu.innerHTML = html;
     openMenu();
 
-    menu.querySelectorAll(".ingredient-combobox-option").forEach(function (option) {
+    menu.querySelectorAll(".combobox-option").forEach(function (option) {
       option.addEventListener("click", function () {
         setSelection({
-          ingredient_id: option.dataset.id,
-          name: option.querySelector(".ingredient-combobox-option-name").textContent,
+          id: option.dataset.id,
+          label: option.querySelector(".combobox-option-name").textContent,
         });
       });
     });
 
-    const createButton = menu.querySelector(".ingredient-combobox-create");
+    const createButton = menu.querySelector(".combobox-create");
     if (createButton) {
       createButton.addEventListener("click", async function () {
         try {
           createButton.disabled = true;
-          const created = await apiFetch("/ingredients/", {
-            method: "POST",
-            body: JSON.stringify({ name: trimmedQuery }),
-          });
-          setSelection({
-            ingredient_id: created.ingredient_id,
-            name: created.name,
-          });
+          const created = await createResult(trimmedQuery);
+          setSelection({ id: created[idKey], label: created[labelKey] });
         } catch (error) {
-          menu.innerHTML = `<div class="ingredient-combobox-empty">${escapeHtml(error.message)}</div>`;
+          menu.innerHTML = `<div class="combobox-empty">${escapeHtml(error.message)}</div>`;
           openMenu();
         }
       });
     }
   }
 
-  const searchIngredients = debounce(async function () {
+  const search = debounce(async function () {
     const query = input.value.trim();
-    selected = { ingredient_id: "", name: query };
+    selected = { id: "", label: query };
     idInput.value = "";
 
     if (!query) {
@@ -330,23 +343,22 @@ function initIngredientCombobox(root) {
       return;
     }
 
-    menu.innerHTML = '<div class="ingredient-combobox-loading">Searching...</div>';
+    menu.innerHTML = '<div class="combobox-loading">Searching...</div>';
     openMenu();
 
     try {
-      const params = new URLSearchParams({ search: query, limit: "20" });
-      const data = await apiFetch(`/ingredients/?${params.toString()}`);
-      renderMenu(data.items, query);
+      const items = await fetchResults(query);
+      renderMenu(items, query);
     } catch (error) {
-      menu.innerHTML = `<div class="ingredient-combobox-empty">${escapeHtml(error.message)}</div>`;
+      menu.innerHTML = `<div class="combobox-empty">${escapeHtml(error.message)}</div>`;
       openMenu();
     }
   }, 300);
 
-  input.addEventListener("input", searchIngredients);
+  input.addEventListener("input", search);
   input.addEventListener("focus", function () {
     if (input.value.trim()) {
-      searchIngredients();
+      search();
     }
   });
 
@@ -358,14 +370,85 @@ function initIngredientCombobox(root) {
 
   return {
     getSelection: function () {
-      return {
-        ingredient_id: idInput.value || null,
-        name: input.value.trim() || null,
-      };
+      return { id: idInput.value || null, label: input.value.trim() || null };
     },
     setSelection: setSelection,
     clear: clearSelection,
   };
+}
+
+// Ingredient-picker: thin config wrapper around initSearchCombobox.
+function initIngredientCombobox(root) {
+  const engine = initSearchCombobox(root, {
+    idKey: "ingredient_id",
+    labelKey: "name",
+    metaText: (item) => item.category,
+    emptyHint: "Type to search ingredients",
+    fetchResults: async function (query) {
+      const params = new URLSearchParams({ search: query, limit: "20" });
+      const data = await apiFetch(`/ingredients/?${params.toString()}`);
+      return data.items;
+    },
+    createResult: async function (query) {
+      return apiFetch("/ingredients/", {
+        method: "POST",
+        body: JSON.stringify({ name: query }),
+      });
+    },
+  });
+
+  return {
+    getSelection: function () {
+      const selection = engine.getSelection();
+      return { ingredient_id: selection.id, name: selection.label };
+    },
+    setSelection: function (nextSelection) {
+      engine.setSelection({
+        id: nextSelection.ingredient_id,
+        label: nextSelection.name,
+      });
+    },
+    clear: engine.clear,
+  };
+}
+
+// Generic up/down/remove wiring for a repeatable row inside `container`.
+// `row` must contain the four buttons matching the selectors below.
+// `onReorder` (optional) fires after a move, e.g. to renumber rows.
+function bindRowReorder(container, row, options = {}) {
+  const { onReorder = () => {}, onRemove = () => {} } = options;
+
+  const upBtn = row.querySelector(".row-move-up");
+  const downBtn = row.querySelector(".row-move-down");
+  const removeBtn = row.querySelector(".row-remove");
+
+  if (upBtn) {
+    upBtn.addEventListener("click", function () {
+      const previous = row.previousElementSibling;
+      if (previous) {
+        container.insertBefore(row, previous);
+        onReorder();
+      }
+    });
+  }
+
+  if (downBtn) {
+    downBtn.addEventListener("click", function () {
+      const next = row.nextElementSibling;
+      if (next) {
+        container.insertBefore(next, row);
+        onReorder();
+      }
+    });
+  }
+
+  if (removeBtn) {
+    removeBtn.addEventListener("click", function () {
+      row.remove();
+      onRemove();
+      onReorder();
+    });
+  }
 }
 
 function getResetPasswordUrl() {
