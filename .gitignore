@@ -38,3 +38,6 @@ yarn-error.*
 
 # Logs
 *.log
+
+# Archived code (kept locally, not tracked)
+/old/
